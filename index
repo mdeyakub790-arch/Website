@@ -1,0 +1,60 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0">
+<title>Eyakub Shop বাজার</title>
+<meta name="claude:search" content="অনেক ক্যাটাগরির বাংলা অনলাইন দোকান, সার্চ, কার্ট ও অর্ডার লেখা কপি। Multi-category Bengali online store with sample products.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<style>
+/* banner, product grid, cart below */
+:root{--bg:#f5f5f5;--card:#fff;--fg:#212121;--mute:#606060;--line:#e2e2e2;--accent:#d24a00;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--card:#202020;--fg:#eeeeee;--mute:#a6a6a6;--line:#363636;--accent:#ff8a3d;--on:#241000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141414;--card:#202020;--fg:#eeeeee;--mute:#a6a6a6;--line:#363636;--accent:#ff8a3d;--on:#241000;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 'Hind Siliguri',sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+header{background:var(--accent);color:var(--on);border-radius:16px;padding:20px}h1{margin:0;font-size:28px}header p{margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.pic{font-size:56px;text-align:center;line-height:1.8}
+button{font:inherit;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:var(--on);border-radius:10px;padding:8px 14px;cursor:pointer}
+.sm{background:var(--card);color:var(--fg);border-color:var(--line);padding:4px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+input,textarea{display:block;box-sizing:border-box;width:100%;margin:4px 0 10px;font:inherit;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.mute{color:var(--mute);font-size:14px}
+</style>
+<div class="wrap">
+<header><h1>Eyakub Shop</h1><p>জুতা থেকে ঘরের জিনিস, সব এক দোকানে</p></header>
+<p class="mute">নমুনা সাইট। পণ্য ও দাম কাল্পনিক।</p>
+<label>পণ্য খুঁজুন<input id="q" type="search"></label><div id="cats" style="display:flex;flex-wrap:wrap;gap:8px"></div><div class="grid" id="shop"></div>
+<h2>আপনার কার্ট</h2>
+<div class="card"><div id="cart"></div>
+<label>নাম<input id="name"></label><label>ঠিকানা<input id="addr"></label><label>মোবাইল<input id="size" inputmode="tel"></label>
+<button id="make" type="button">অর্ডার লেখা তৈরি করুন</button>
+<p id="msg" class="mute" role="status"></p><textarea id="out" rows="7" hidden readonly></textarea></div>
+</div>
+<script>
+const P=[["ফ্যাশন","পাঞ্জাবি",950,"👘"],["ফ্যাশন","শাড়ি",1450,"🥻"],["ফ্যাশন","টি-শার্ট",350,"👕"],["জুতা","স্নিকার",1600,"👟"],["জুতা","স্যান্ডেল",550,"🩴"],["মোবাইল ও ইলেকট্রনিক্স","ইয়ারফোন",450,"🎧"],["মোবাইল ও ইলেকট্রনিক্স","স্মার্ট ওয়াচ",1800,"⌚"],["ঘর ও রান্না","রান্নার পাতিল",1200,"🍲"],["ঘর ও রান্না","টেবিল ল্যাম্প",650,"💡"],["সৌন্দর্য","আতর",300,"🧴"],["শিশু ও খেলনা","খেলনা গাড়ি",400,"🚗"],["মুদি","খেজুর ১ কেজি",700,"🌴"]];
+const cart={},$=id=>document.getElementById(id);
+let cat="সব";
+function shop(){
+  const q=$("q").value.trim();
+  $("cats").innerHTML=["সব",...new Set(P.map(p=>p[0]))].map(c=>`<button type="button" class="${c===cat?"":"sm"}" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join("");
+  $("shop").innerHTML=P.map(([c,n,p,pic],i)=>(cat==="সব"||c===cat)&&n.includes(q)?`<div class="card"><div class="pic" aria-hidden="true">${pic}</div><b>${n}</b><div class="row" style="color:var(--accent);font-weight:700;font-size:20px">৳ ${p}</div><button type="button" data-i="${i}" data-n="1">কার্টে নিন</button></div>`:"").join("")||"<p>কোনো পণ্য পাওয়া যায়নি।</p>";
+}
+$("q").oninput=shop;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;shop()}});
+shop();
+const items=()=>Object.entries(cart).filter(([,q])=>q>0);
+const total=()=>items().reduce((a,[i,q])=>a+P[i][2]*q,0);
+function draw(){$("cart").innerHTML=items().length?items().map(([i,q])=>`<div class="row"><span>${P[i][1]} × ${q}</span><span><button class="sm" data-i="${i}" data-n="-1" aria-label="কমান">−</button> <button class="sm" data-i="${i}" data-n="1" aria-label="বাড়ান">+</button></span></div>`).join("")+`<p><b>মোট: ৳ ${total()}</b></p>`:`<p class="mute">কার্ট খালি।</p>`;$("out").hidden=true;$("msg").textContent=""}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const i=b.dataset.i;cart[i]=Math.max(0,(cart[i]||0)+Number(b.dataset.n));draw()});
+$("make").onclick=()=>{
+  const n=$("name").value.trim(),a=$("addr").value.trim();
+  if(!items().length)return $("msg").textContent="আগে কার্টে পণ্য নিন।";
+  if(!n||!a)return $("msg").textContent="নাম ও ঠিকানা লিখুন।";
+  const t=["নতুন অর্ডার",...items().map(([i,q])=>`${P[i][1]} × ${q} = ৳ ${P[i][2]*q}`),`মোট: ৳ ${total()}`,`নাম: ${n}`,`ঠিকানা: ${a}`,`মোবাইল: ${$("size").value}`].join("\n");
+  $("out").value=t;$("out").hidden=false;
+  const no=()=>{$("out").select();$("msg").textContent="লেখাটি কপি করে দোকানের WhatsApp-এ পাঠান।"};
+  navigator.clipboard?navigator.clipboard.writeText(t).then(()=>$("msg").textContent="কপি হয়েছে। দোকানের WhatsApp-এ পেস্ট করে পাঠান।",no):no();
+};
+draw();
+</script>
+</body></html>
